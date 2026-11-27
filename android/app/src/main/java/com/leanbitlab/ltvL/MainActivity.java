@@ -42,7 +42,6 @@ import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
-import androidx.core.content.FileProvider;
 
 import java.io.File;
 import java.util.Arrays;
@@ -1686,11 +1685,7 @@ public class MainActivity extends FlutterActivity {
             return "NEED_PERMISSION";
         }
         try {
-            Uri apkUri = FileProvider.getUriForFile(
-                    this,
-                    getPackageName() + ".update_provider",
-                    apkFile
-            );
+            Uri apkUri = ApkUpdateProvider.getUriForFile(this, apkFile);
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
