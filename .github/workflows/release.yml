@@ -61,12 +61,25 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           BUILD_NUM=$(( ${{ github.run_number }} + 8200 ))
+          run_step() {
+            if ! "$@" > step.log 2>&1; then
+              cat step.log
+              MSG=$(grep -E "Error:|error:|FAILURE:|Exception|What went wrong|Caused by:" step.log | head -n 20 | tr '\r\n' '  ' | sed 's/%/%25/g')
+              if [ -z "$MSG" ]; then
+                MSG=$(tail -n 30 step.log | tr '\r\n' '  ' | sed 's/%/%25/g')
+              fi
+              echo "::error title=BuildFailure::$MSG"
+              exit 1
+            fi
+            cat step.log
+          }
+          run_step flutter analyze --no-fatal-infos --no-fatal-warnings
           # Build universal APK first
-          flutter build apk --release --build-number=$BUILD_NUM --target-platform=android-arm,android-arm64
+          run_step flutter build apk --release --build-number=$BUILD_NUM --target-platform=android-arm,android-arm64
           # Rename/save it temporarily
           mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-release.apk.temp
           # Build split APKs
-          flutter build apk --release --split-per-abi --build-number=$BUILD_NUM --target-platform=android-arm,android-arm64
+          run_step flutter build apk --release --split-per-abi --build-number=$BUILD_NUM --target-platform=android-arm,android-arm64
           # Rename to final LTvLauncher-* names
           mv build/app/outputs/flutter-apk/app-release.apk.temp build/app/outputs/flutter-apk/LTvLauncher-universal-release.apk
           mv build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk build/app/outputs/flutter-apk/LTvLauncher-armeabi-v7a-release.apk
