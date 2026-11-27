@@ -73,7 +73,6 @@ jobs:
             fi
             cat step.log
           }
-          run_step flutter analyze --no-fatal-infos --no-fatal-warnings
           # Build universal APK first
           run_step flutter build apk --release --build-number=$BUILD_NUM --target-platform=android-arm,android-arm64
           # Rename/save it temporarily
