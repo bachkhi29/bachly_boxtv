@@ -10,7 +10,6 @@ import 'package:path_provider/path_provider.dart';
 
 class AppUpdatePage extends StatefulWidget {
   static const String routeName = 'app_update_panel';
-  static const String _repoSlug = 'bachkhi29/bachly_boxtv';
 
   const AppUpdatePage({super.key});
 
@@ -19,6 +18,7 @@ class AppUpdatePage extends StatefulWidget {
 }
 
 class _AppUpdatePageState extends State<AppUpdatePage> {
+  static const String _repoSlug = 'bachkhi29/bachly_boxtv';
   final FLauncherChannel _channel = FLauncherChannel();
 
   String _currentVersion = '';
