@@ -91,7 +91,7 @@ class AppsGrid extends StatelessWidget
             final (showCategoriesTitle, showCategoryAppCount) = settings;
             if (showCategoriesTitle) {
               return Padding(
-                padding: const EdgeInsets.only(left: 16, bottom: 4),
+                padding: const EdgeInsets.only(left: 16, bottom: 5),
                 child: Row(
                   children: [
                     Text(category.name,
@@ -99,11 +99,11 @@ class AppsGrid extends StatelessWidget
                           .textTheme
                           .titleMedium!
                           .copyWith(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.3,
-                            color: Colors.white.withOpacity(0.88),
-                            shadows: const [Shadow(color: Colors.black87, offset: Offset(0, 1), blurRadius: 6)],
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.25,
+                            color: Colors.white.withOpacity(0.96),
+                            shadows: const [Shadow(color: Color(0x88000000), offset: Offset(0, 1), blurRadius: 6)],
                           )
                     ),
                     if (showCategoryAppCount) ...[
@@ -112,7 +112,7 @@ class AppsGrid extends StatelessWidget
                         style: Theme.of(context)
                             .textTheme
                             .bodySmall!
-                            .copyWith(color: Colors.white60, fontSize: 13)
+                            .copyWith(color: Colors.white70, fontSize: 13)
                       ),
                     ],
                   ],

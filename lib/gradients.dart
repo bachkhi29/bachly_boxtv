@@ -84,6 +84,21 @@ mixin FLauncherGradients {
     ),
   );
 
+  static final appleTvAurora = FLauncherGradient(
+    "a771e770-2026-4b11-9a01-bac41000a771",
+    "Apple TV Aurora",
+    const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color(0xFF1E4E79),
+        Color(0xFF283B6B),
+        Color(0xFF1B2848),
+      ],
+      stops: [0.0, 0.52, 1.0],
+    ),
+  );
+
   static final pitchBlack = FLauncherGradient(
     "00000000-0000-0000-0000-000000000000",
     "Pitch Black",
@@ -91,8 +106,9 @@ mixin FLauncherGradients {
   );
 
   static List<FLauncherGradient> get all => [
-        pitchBlack,
+        appleTvAurora,
         greatWhale,
+        pitchBlack,
         viciousStance,
         teenNotebook,
         oldHat,

@@ -42,6 +42,10 @@ import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.util.Arrays;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -227,6 +231,13 @@ public class MainActivity extends FlutterActivity {
                 case "isBreezyWeatherInstalled" -> result.success(isBreezyWeatherInstalled());
                 case "openBreezyWeather" -> result.success(openBreezyWeather());
                 case "getPackageName" -> result.success(getPackageName());
+                case "getSupportedAbis" -> result.success(Arrays.asList(Build.SUPPORTED_ABIS));
+                case "canInstallPackages" -> result.success(canInstallPackages());
+                case "openInstallUnknownAppsSettings" -> result.success(openInstallUnknownAppsSettings());
+                case "installApk" -> {
+                    String filePath = call.argument("filePath");
+                    result.success(installApk(filePath));
+                }
                 default -> result.notImplemented();
             }
         });
@@ -1628,6 +1639,67 @@ public class MainActivity extends FlutterActivity {
             e.printStackTrace();
         }
         return false;
+    }
+
+    private boolean canInstallPackages() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return getPackageManager().canRequestPackageInstalls();
+        }
+        return true;
+    }
+
+    private boolean openInstallUnknownAppsSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                Intent intent = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())
+                );
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (tryStartActivity(intent)) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                Intent fallback = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (tryStartActivity(fallback)) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return openSettings();
+    }
+
+    private String installApk(String filePath) {
+        if (filePath == null || filePath.isEmpty()) {
+            return "INVALID_PATH";
+        }
+        File apkFile = new File(filePath);
+        if (!apkFile.exists()) {
+            return "FILE_NOT_FOUND";
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            openInstallUnknownAppsSettings();
+            return "NEED_PERMISSION";
+        }
+        try {
+            Uri apkUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".update_provider",
+                    apkFile
+            );
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(intent);
+            return "OK";
+        } catch (Exception e) {
+            Log.e("MainActivity", "Failed to launch APK installer", e);
+            return "ERROR:" + e.getMessage();
+        }
     }
 
     @Override

@@ -337,4 +337,44 @@ class FLauncherChannel {
 
   StreamSubscription<dynamic> addWatchNextChangedListener(void Function(dynamic) onEvent) =>
       _watchNextEventChannel.receiveBroadcastStream().listen(onEvent);
+
+  Future<List<String>> getSupportedAbis() async {
+    try {
+      final List<String>? abis = await _methodChannel.invokeListMethod<String>("getSupportedAbis");
+      return abis ?? const [];
+    } catch (e) {
+      _logError('getSupportedAbis', e);
+      return const [];
+    }
+  }
+
+  Future<bool> canInstallPackages() async {
+    try {
+      final bool? allowed = await _methodChannel.invokeMethod<bool>("canInstallPackages");
+      return allowed ?? false;
+    } catch (e) {
+      _logError('canInstallPackages', e);
+      return false;
+    }
+  }
+
+  Future<bool> openInstallUnknownAppsSettings() async {
+    try {
+      final bool? opened = await _methodChannel.invokeMethod<bool>("openInstallUnknownAppsSettings");
+      return opened ?? false;
+    } catch (e) {
+      _logError('openInstallUnknownAppsSettings', e);
+      return false;
+    }
+  }
+
+  Future<String> installApk(String filePath) async {
+    try {
+      final String? status = await _methodChannel.invokeMethod<String>("installApk", {"filePath": filePath});
+      return status ?? "ERROR";
+    } catch (e) {
+      _logError('installApk', e);
+      return "ERROR:$e";
+    }
+  }
 }

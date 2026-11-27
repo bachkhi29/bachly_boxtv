@@ -22,7 +22,7 @@ class SidePanelDialog extends StatelessWidget {
     return Align(
       alignment: isRightSide ? Alignment.centerRight : Alignment.centerLeft,
       child: Material(
-        color: const Color(0xFF0F0F0F),
+        color: const Color(0xF0182030),
         elevation: 24,
         shadowColor: Colors.black,
         borderRadius: borderRadius,
@@ -30,9 +30,17 @@ class SidePanelDialog extends StatelessWidget {
           width: width,
           decoration: BoxDecoration(
             borderRadius: borderRadius,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xF21E293B),
+                Color(0xF2111827),
+              ],
+            ),
             border: Border.all(
-              color: Colors.white.withOpacity(0.08),
-              width: 1,
+              color: Colors.white.withOpacity(0.20),
+              width: 1.2,
             ),
           ),
           padding: const EdgeInsets.all(16),

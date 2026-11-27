@@ -56,12 +56,12 @@ class _EmptyCategoryGlassCardState extends State<_EmptyCategoryGlassCard> {
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = BorderRadius.circular(16);
+    final borderRadius = BorderRadius.circular(20);
 
     return AnimatedScale(
       scale: _focused ? 1.08 : 1.0,
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOutCubic,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutBack,
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: borderRadius,
@@ -69,14 +69,14 @@ class _EmptyCategoryGlassCardState extends State<_EmptyCategoryGlassCard> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: _focused
-                ? const [Color(0x82384050), Color(0x66202530)]
-                : const [Color(0x6B282E3B), Color(0x52151922)],
+                ? [Colors.white.withOpacity(0.32), Colors.white.withOpacity(0.18)]
+                : [Colors.white.withOpacity(0.20), Colors.white.withOpacity(0.10)],
           ),
           border: Border.all(
             color: _focused
-                ? Colors.white.withOpacity(0.95)
-                : Colors.white.withOpacity(0.16),
-            width: _focused ? 1.5 : 1.0,
+                ? Colors.white
+                : Colors.white.withOpacity(0.26),
+            width: _focused ? 2.0 : 1.1,
           ),
           boxShadow: _focused
               ? const [

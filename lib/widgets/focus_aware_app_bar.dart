@@ -334,7 +334,7 @@ class _FocusableIconButtonState extends State<_FocusableIconButton> {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = _focused ? Colors.white : Colors.white.withOpacity(0.82);
+    final iconColor = _focused ? Colors.white : Colors.white.withOpacity(0.94);
 
     return Actions(
       actions: <Type, Action<Intent>>{
@@ -350,19 +350,21 @@ class _FocusableIconButtonState extends State<_FocusableIconButton> {
           focusColor: Colors.transparent,
           hoverColor: Colors.transparent,
           highlightColor: Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           child: AnimatedScale(
-            scale: _focused ? 1.08 : 1.0,
+            scale: _focused ? 1.10 : 1.0,
             duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOutCubic,
+            curve: Curves.easeOutBack,
             child: Container(
               padding: const EdgeInsets.all(4.5),
               decoration: BoxDecoration(
-                color: _focused ? Colors.white.withOpacity(0.16) : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                color: _focused
+                    ? Colors.white.withOpacity(0.28)
+                    : Colors.white.withOpacity(0.14),
+                borderRadius: BorderRadius.circular(12),
                 // Always reserve border width to avoid shifting siblings horizontally on focus.
                 border: Border.all(
-                  color: _focused ? Colors.white.withOpacity(0.95) : Colors.transparent,
+                  color: _focused ? Colors.white : Colors.white.withOpacity(0.24),
                   width: 1.5,
                 ),
                 boxShadow: _focused

@@ -65,7 +65,7 @@ class AppCard extends StatefulWidget
   State<AppCard> createState() => _AppCardState();
 }
 
-class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
+class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
   bool _moving = false;
   bool _clicked = false;
   late FocusNode _focusNode;
@@ -81,6 +81,16 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
     TweenSequenceItem(tween: Tween(begin: 0.0, end: 8.0).chain(CurveTween(curve: Curves.easeOut)), weight: 1),
     TweenSequenceItem(tween: Tween(begin: 8.0, end: 0.0).chain(CurveTween(curve: Curves.easeIn)), weight: 1),
   ]).animate(_bumpController);
+
+  // One-shot Apple tvOS specular glass sheen sweep on focus arrival (zero idle CPU).
+  late final AnimationController _shimmerController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+  late final Animation<double> _shimmerAnimation = CurvedAnimation(
+    parent: _shimmerController,
+    curve: Curves.easeOutQuart,
+  );
 
   AppsService? _appsService;
 
@@ -146,6 +156,7 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
     }
     FocusManager.instance.removeHighlightModeListener(_focusHighlightModeChanged);
     _bumpController.dispose();
+    _shimmerController.dispose();
     _focusNode.dispose();
 
     super.dispose();
@@ -170,26 +181,26 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
 
     switch (themes) {
       case 'premium':
-        borderRadius = BorderRadius.circular(16);
+        borderRadius = BorderRadius.circular(20);
         break;
       case 'glow':
-        borderRadius = BorderRadius.circular(14);
+        borderRadius = BorderRadius.circular(18);
         break;
       case 'squircle':
-        borderRadius = BorderRadius.circular(24);
+        borderRadius = BorderRadius.circular(26);
         break;
       case 'classic':
         borderRadius = BorderRadius.zero;
         break;
       case 'minimal':
-        borderRadius = BorderRadius.circular(14);
+        borderRadius = BorderRadius.circular(16);
         break;
       case 'capsule':
         borderRadius = BorderRadius.circular(100);
         break;
       case 'modern':
       default:
-        borderRadius = BorderRadius.circular(16);
+        borderRadius = BorderRadius.circular(20);
         break;
     }
 
@@ -208,12 +219,12 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
             );
           },
           child: AnimatedScale(
-          scale: _clicked ? 0.92 : 1.0,
-          duration: const Duration(milliseconds: 140),
+          scale: _clicked ? 0.93 : 1.0,
+          duration: const Duration(milliseconds: 130),
           curve: Curves.easeOutCubic,
           child: AnimatedOpacity(
-            opacity: _clicked ? 0.6 : 1.0,
-            duration: const Duration(milliseconds: 140),
+            opacity: _clicked ? 0.72 : 1.0,
+            duration: const Duration(milliseconds: 130),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -225,9 +236,9 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                         builder: (context, constraints) {
                           return AnimatedContainer(
                             duration: appSelectorTransitionAnimationEnabled
-                                ? const Duration(milliseconds: 180)
+                                ? const Duration(milliseconds: 220)
                                 : Duration.zero,
-                            curve: Curves.easeOutCubic,
+                            curve: Curves.easeOutBack,
                             transformAlignment: Alignment.center,
                             transform: _scaleTransform(context, themes, constraints.maxWidth),
                             decoration: BoxDecoration(
@@ -235,17 +246,22 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                               boxShadow: shouldHighlight
                                   ? const [
                                       BoxShadow(
-                                        color: Color(0x6B000000),
-                                        blurRadius: 18,
+                                        color: Color(0x38FFFFFF),
+                                        blurRadius: 16,
+                                        spreadRadius: 0.5,
+                                      ),
+                                      BoxShadow(
+                                        color: Color(0x66000000),
+                                        blurRadius: 22,
                                         spreadRadius: 1,
-                                        offset: Offset(0, 7),
+                                        offset: Offset(0, 10),
                                       ),
                                     ]
                                   : const [
                                       BoxShadow(
-                                        color: Color(0x33000000),
-                                        blurRadius: 8,
-                                        offset: Offset(0, 3),
+                                        color: Color(0x2E000000),
+                                        blurRadius: 10,
+                                        offset: Offset(0, 4),
                                       ),
                                     ],
                             ),
@@ -257,7 +273,7 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  // Lightweight translucent matte-glass base (zero BackdropFilter
+                                  // Bright Apple tvOS milky-frosted glass base (zero BackdropFilter
                                   // offscreen FBO allocation for locked 60fps on RK3528 2GB RAM).
                                   DecoratedBox(
                                     decoration: BoxDecoration(
@@ -266,13 +282,13 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
                                         colors: shouldHighlight
-                                            ? const [
-                                                Color(0x82384050),
-                                                Color(0x66202530),
+                                            ? [
+                                                Colors.white.withOpacity(0.34),
+                                                Colors.white.withOpacity(0.18),
                                               ]
-                                            : const [
-                                                Color(0x6B282E3B),
-                                                Color(0x52151922),
+                                            : [
+                                                Colors.white.withOpacity(0.22),
+                                                Colors.white.withOpacity(0.11),
                                               ],
                                       ),
                                     ),
@@ -298,31 +314,66 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                                       onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
                                       onFocusChange: (focused) {
                                         if (!focused) return;
+                                        if (appSelectorTransitionAnimationEnabled) {
+                                          _shimmerController.forward(from: 0.0);
+                                        }
                                         Scrollable.ensureVisible(
                                           context,
                                           alignment: 0.5,
                                           curve: Curves.easeOutCubic,
-                                          duration: const Duration(milliseconds: 150),
+                                          duration: const Duration(milliseconds: 160),
                                         );
                                       },
                                     ),
                                   ),
-                                  // Subtle top specular sheen so full-bleed TV banners also read as smooth glass
-                                  const IgnorePointer(
+                                  // Top luminous glass highlight (makes banners & icons pop brightly)
+                                  IgnorePointer(
                                     child: DecoratedBox(
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
                                           begin: Alignment.topCenter,
                                           end: Alignment.bottomCenter,
-                                          stops: [0.0, 0.38],
+                                          stops: const [0.0, 0.42],
                                           colors: [
-                                            Color(0x18FFFFFF),
+                                            Colors.white.withOpacity(shouldHighlight ? 0.22 : 0.12),
                                             Colors.transparent,
                                           ],
                                         ),
                                       ),
                                     ),
                                   ),
+                                  // One-shot Apple TV diagonal specular glint sweep on focus
+                                  if (shouldHighlight)
+                                    IgnorePointer(
+                                      child: AnimatedBuilder(
+                                        animation: _shimmerAnimation,
+                                        builder: (_, __) {
+                                          final t = _shimmerAnimation.value;
+                                          if (t >= 0.99 || t <= 0.0) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          final centerStop = -0.4 + (t * 1.8);
+                                          return DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: const Alignment(-1.0, -0.6),
+                                                end: const Alignment(1.0, 0.6),
+                                                stops: [
+                                                  (centerStop - 0.25).clamp(0.0, 1.0),
+                                                  centerStop.clamp(0.0, 1.0),
+                                                  (centerStop + 0.25).clamp(0.0, 1.0),
+                                                ],
+                                                colors: [
+                                                  Colors.white.withOpacity(0.0),
+                                                  Colors.white.withOpacity(0.32 * (1.0 - t * 0.5)),
+                                                  Colors.white.withOpacity(0.0),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
                                   Selector<NotificationsService, int>(
                                     selector: (_, service) => service.getNotificationCount(widget.application.packageName),
                                     builder: (context, count, _) {
@@ -366,7 +417,6 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                                   ),
                                   if (_moving) ..._arrows(),
                                   IgnorePointer(
-                                    // A color, not an Opacity layer: much cheaper to raster with Skia.
                                     child: AnimatedContainer(
                                       duration: appSelectorTransitionAnimationEnabled
                                           ? const Duration(milliseconds: 180)
@@ -374,14 +424,13 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                                       curve: Curves.easeOutCubic,
                                       decoration: BoxDecoration(
                                         borderRadius: borderRadius,
-                                        color: Colors.black.withOpacity(shouldHighlight ? 0.0 : 0.08),
                                         border: Border.all(
                                           color: (shouldHighlight && !hideHighlightOutlineOnHomescreen)
-                                              ? Colors.white.withOpacity(0.95)
-                                              : Colors.white.withOpacity(0.16),
+                                              ? Colors.white
+                                              : Colors.white.withOpacity(0.28),
                                           width: (shouldHighlight && !hideHighlightOutlineOnHomescreen)
-                                              ? 1.5
-                                              : 1.0,
+                                              ? 2.0
+                                              : 1.1,
                                         ),
                                       ),
                                     ),
@@ -398,19 +447,22 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                 if (showAppNames)
                   Padding(
                     padding: const EdgeInsets.only(top: 7.0),
-                    child: Text(
-                      widget.application.name,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 12,
-                        fontWeight: shouldHighlight ? FontWeight.w500 : FontWeight.w400,
-                        color: Colors.white.withOpacity(shouldHighlight ? 0.96 : 0.76),
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 180),
+                      style: (Theme.of(context).textTheme.bodySmall ?? const TextStyle()).copyWith(
+                        fontSize: 12.5,
+                        fontWeight: shouldHighlight ? FontWeight.w600 : FontWeight.w500,
+                        color: Colors.white.withOpacity(shouldHighlight ? 1.0 : 0.88),
                         shadows: const [
                           Shadow(color: Colors.black87, offset: Offset(0, 1), blurRadius: 4),
                         ],
                       ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
+                      child: Text(
+                        widget.application.name,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
               ],
@@ -456,7 +508,7 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
           }
           else {
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               child: Row(
                 children: [
                   Expanded(
@@ -478,10 +530,13 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                       child: Text(
                         app.name,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withOpacity(0.92),
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                           height: 1.2,
+                          shadows: const [
+                            Shadow(color: Color(0x66000000), offset: Offset(0, 1), blurRadius: 4),
+                          ],
                         ),
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,
@@ -538,8 +593,10 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
 
   Matrix4 _scaleTransform(BuildContext context, String theme, double maxWidth) {
     double scale = 1.0;
+    double dy = 0.0;
     if (!_moving && _shouldHighlight(context)) {
-      scale = theme == 'classic' ? 1.0 : 1.08;
+      scale = theme == 'classic' ? 1.0 : 1.09;
+      dy = theme == 'classic' ? 0.0 : -4.0;
 
       if (maxWidth > 0) {
         // Gap between cards is at least 16px.
@@ -550,7 +607,9 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
         }
       }
     }
-    return Matrix4.diagonal3Values(scale, scale, 1.0);
+    return Matrix4.identity()
+      ..translate(0.0, dy)
+      ..scale(scale, scale, 1.0);
   }
 
   List<Widget> _arrows() {

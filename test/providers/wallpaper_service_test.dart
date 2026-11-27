@@ -94,7 +94,7 @@ void main() {
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
       final gradient = wallpaperService.gradient;
 
-      expect(gradient.uuid, FLauncherGradients.pitchBlack.uuid);
+      expect(gradient.uuid, FLauncherGradients.appleTvAurora.uuid);
     });
 
     test("with uuid from settings", () async {

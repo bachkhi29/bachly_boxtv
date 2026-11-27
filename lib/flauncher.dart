@@ -27,6 +27,7 @@ import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/launcher_alternative_view.dart';
 import 'package:flauncher/widgets/focus_aware_app_bar.dart';
 import 'package:flauncher/widgets/minimal_clock_header.dart';
+import 'package:flauncher/widgets/thoi_binh_weather_card.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/widgets/continue_watching_row.dart';
@@ -95,6 +96,13 @@ class _FLauncherState extends State<FLauncher> {
                         child: Padding(
                           padding: EdgeInsets.only(left: 32, top: 24),
                           child: MinimalClockHeader(),
+                        ),
+                      ),
+                      const Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: EdgeInsets.only(right: 32, top: 46),
+                          child: ThoiBinhWeatherCard(),
                         ),
                       ),
                       Align(
@@ -256,21 +264,38 @@ class _FLauncherState extends State<FLauncher> {
       background = Container(key: const Key("background"), decoration: BoxDecoration(gradient: wallpaperService.gradient.gradient));
     }
 
+    final bool isUsingGradient = wallpaperService.wallpaper == null;
+
     return Stack(
       fit: StackFit.expand,
       children: [
         background,
+        if (isUsingGradient)
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(-0.45, -0.55),
+                radius: 1.25,
+                colors: [
+                  Color(0x405AC8FA),
+                  Color(0x1E6366F1),
+                  Colors.transparent,
+                ],
+                stops: [0.0, 0.48, 1.0],
+              ),
+            ),
+          ),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: const [0.0, 0.26, 0.50, 1.0],
+              stops: const [0.0, 0.30, 0.55, 1.0],
               colors: [
-                Colors.black.withOpacity(0.18),
+                Colors.black.withOpacity(0.08),
                 Colors.transparent,
-                Colors.black.withOpacity(0.06),
-                Colors.black.withOpacity(0.50),
+                Colors.black.withOpacity(0.04),
+                Colors.black.withOpacity(0.28),
               ],
             ),
           ),
