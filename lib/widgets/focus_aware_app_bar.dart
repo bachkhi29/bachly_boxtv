@@ -1,3 +1,4 @@
+import 'package:flauncher/flauncher_channel.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/settings/inputs_panel.dart';
 import 'package:flauncher/widgets/settings/notifications_panel.dart';
@@ -39,12 +40,14 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
 {
   bool focused = false;
   late FocusNode _settingsFocusNode;
+  late FocusNode _chessFocusNode;
   late FocusNode _inputsFocusNode;
   late FocusNode _notificationsFocusNode;
   late FocusNode _weatherFocusNode;
   FocusNode? _lastContentFocusNode;
 
   FocusNode get settingsFocusNode => _settingsFocusNode;
+  FocusNode get chessFocusNode => _chessFocusNode;
   FocusNode get inputsFocusNode => _inputsFocusNode;
   FocusNode get notificationsFocusNode => _notificationsFocusNode;
   FocusNode get weatherFocusNode => _weatherFocusNode;
@@ -53,6 +56,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
   void initState() {
     super.initState();
     _settingsFocusNode = FocusNode();
+    _chessFocusNode = FocusNode();
     _inputsFocusNode = FocusNode();
     _notificationsFocusNode = FocusNode();
     _weatherFocusNode = FocusNode();
@@ -61,6 +65,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
   @override
   void dispose() {
     _settingsFocusNode.dispose();
+    _chessFocusNode.dispose();
     _inputsFocusNode.dispose();
     _notificationsFocusNode.dispose();
     _weatherFocusNode.dispose();
@@ -71,6 +76,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
     final current = FocusManager.instance.primaryFocus;
     if (current != null &&
         current != _settingsFocusNode &&
+        current != _chessFocusNode &&
         current != _inputsFocusNode &&
         current != _notificationsFocusNode &&
         current != _weatherFocusNode) {
@@ -239,6 +245,14 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                           },
                         )
                       : const SizedBox.shrink(),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: _FocusableIconButton(
+                      icon: Icons.sports_esports_rounded,
+                      focusNode: _chessFocusNode,
+                      onPressed: () => FLauncherChannel().launchKpopChess(),
+                    ),
                   ),
                   _FocusableIconButton(
                     icon: Icons.settings_outlined,

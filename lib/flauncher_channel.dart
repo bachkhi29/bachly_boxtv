@@ -377,4 +377,14 @@ class FLauncherChannel {
       return "ERROR:$e";
     }
   }
+
+  Future<bool> launchKpopChess() async {
+    try {
+      final bool? ok = await _methodChannel.invokeMethod<bool>("launchKpopChess");
+      return ok ?? false;
+    } catch (e) {
+      _logError('launchKpopChess', e);
+      return false;
+    }
+  }
 }

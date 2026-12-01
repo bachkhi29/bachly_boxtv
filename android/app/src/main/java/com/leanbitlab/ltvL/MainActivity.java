@@ -237,6 +237,7 @@ public class MainActivity extends FlutterActivity {
                     String filePath = call.argument("filePath");
                     result.success(installApk(filePath));
                 }
+                case "launchKpopChess" -> result.success(launchKpopChess());
                 default -> result.notImplemented();
             }
         });
@@ -1694,6 +1695,17 @@ public class MainActivity extends FlutterActivity {
         } catch (Exception e) {
             Log.e("MainActivity", "Failed to launch APK installer", e);
             return "ERROR:" + e.getMessage();
+        }
+    }
+
+    private boolean launchKpopChess() {
+        try {
+            Intent intent = new Intent(this, ChessActivity.class);
+            startActivity(intent);
+            return true;
+        } catch (Exception e) {
+            Log.e("MainActivity", "Failed to launch K-Pop Chess", e);
+            return false;
         }
     }
 

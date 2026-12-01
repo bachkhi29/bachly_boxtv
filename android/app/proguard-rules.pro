@@ -8,3 +8,7 @@
 -dontwarn io.flutter.embedding.**
 -dontwarn com.google.android.play.core.splitcompat.SplitCompatApplication
 -keep class com.leanbitlab.ltvL.ApkUpdateProvider { *; }
+-keep class com.leanbitlab.ltvL.ChessActivity { *; }
+-keepclassmembers class com.leanbitlab.ltvL.ChessActivity$ChessJsBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}

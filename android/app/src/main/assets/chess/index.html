@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>K-Pop Chess — TV &amp; Desktop Hybrid</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="mode-dpad">
+  <div id="tv-stage" class="tv-stage">
+    <!-- ZONE 1: BOARD & PLAYER STRIPS -->
+    <section class="zone-board" aria-label="Bàn cờ vua">
+      <!-- Top Player Strip (Opponent Idol) -->
+      <header class="player-strip" id="strip-top">
+        <div class="strip-identity">
+          <div class="avatar-wrap">
+            <img id="idol-avatar-top" class="avatar-img" alt="Idol" />
+            <span id="idol-think-dot" class="think-dot hidden" aria-hidden="true"></span>
+          </div>
+          <div class="strip-meta">
+            <div class="strip-name-row">
+              <span id="top-name" class="strip-name">Ian</span>
+              <span id="top-elo" class="elo-pill">400</span>
+            </div>
+            <div id="top-captured" class="captured-row"></div>
+          </div>
+        </div>
+        <div id="clock-top" class="clock-box hidden">10:00</div>
+      </header>
+
+      <!-- Eval Bar + 8x8 Square Board -->
+      <div class="board-row">
+        <div id="eval-bar" class="eval-bar" aria-label="Thanh đánh giá thế trận">
+          <div id="eval-fill-white" class="eval-fill-white" style="height: 50%;"></div>
+          <span id="eval-label-top" class="eval-score eval-top">0.0</span>
+          <span id="eval-label-bottom" class="eval-score eval-bottom">0.0</span>
+        </div>
+
+        <div id="board-frame" class="board-frame">
+          <div id="board" class="chess-board" role="grid" aria-label="Bàn cờ 8x8"></div>
+          <svg id="board-arrows" class="board-arrows" viewBox="0 0 800 800" aria-hidden="true"></svg>
+          <!-- D-Pad Cursor Overlay -->
+          <div id="dpad-cursor" class="dpad-cursor" aria-hidden="true">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Player Strip (Bách Lý) -->
+      <footer class="player-strip" id="strip-bottom">
+        <div class="strip-identity">
+          <div class="avatar-wrap player-badge-avatar">BL</div>
+          <div class="strip-meta">
+            <div class="strip-name-row">
+              <span class="strip-name">Bách Lý</span>
+              <span id="player-side-pill" class="side-pill">Trắng</span>
+              <span id="turn-badge" class="turn-badge">Lượt của cậu</span>
+            </div>
+            <div id="bottom-captured" class="captured-row"></div>
+          </div>
+        </div>
+        <div id="clock-bottom" class="clock-box hidden">10:00</div>
+      </footer>
+    </section>
+
+    <!-- ZONE 2: 3 LARGE ACTION BUTTONS RIGHT BESIDE BOARD -->
+    <nav class="zone-actions" aria-label="Điều khiển nhanh">
+      <button id="btn-undo" class="action-btn" data-action="undo" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 14L4 9l5-5" />
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+        </svg>
+        <span class="btn-label">Đi lại</span>
+        <span class="btn-sub">Hoàn tác lượt</span>
+      </button>
+
+      <button id="btn-hint" class="action-btn" data-action="hint" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6" />
+          <path d="M10 22h4" />
+          <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
+        </svg>
+        <span class="btn-label">Gợi ý</span>
+        <span class="btn-sub">Nước đi tốt nhất</span>
+      </button>
+
+      <button id="btn-menu" class="action-btn action-primary" data-action="menu" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+        <span class="btn-label">Ván mới</span>
+        <span class="btn-sub">Menu &amp; Idol</span>
+      </button>
+
+      <div class="remote-tip" aria-hidden="true">
+        <span class="tip-key">Giữ OK 2s</span>
+        <span>Đi lại nhanh</span>
+      </div>
+    </nav>
+
+    <!-- ZONE 3: MINIMALIST IDOL CORNER -->
+    <aside class="zone-idol" aria-label="Đối thủ Idol">
+      <div class="idol-card">
+        <div class="idol-header">
+          <div class="idol-title-block">
+            <div class="idol-name-line">
+              <h1 id="idol-panel-name" class="idol-name">Ian</h1>
+              <span id="idol-beaten-badge" class="beaten-badge hidden" title="Đã chiến thắng">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 8.5 6.5 12 13 4.5" />
+                </svg>
+                Đã thắng
+              </span>
+            </div>
+            <div class="idol-tier-line">
+              <span id="idol-panel-tier">Nhập môn</span>
+              <span class="dot-sep">&middot;</span>
+              <span id="idol-panel-elo">400 Elo</span>
+            </div>
+          </div>
+          <span id="game-title-tag" class="brand-tag">K-POP CHESS</span>
+        </div>
+
+        <div class="idol-portrait-stage">
+          <img id="idol-standee" class="idol-standee" alt="Chân dung Idol" />
+        </div>
+
+        <div class="speech-wrap">
+          <div class="speech-pointer" aria-hidden="true"></div>
+          <div id="idol-speech" class="speech-bubble">
+            Chào Bách Lý nhé, ván này cậu cầm quân Trắng mở màn trước đi!
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FLOATING DRAG PIECE (MOUSE MODE) -->
+  <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <!-- 2.0s LONG-PRESS OK UNDO PROGRESS HUD -->
+  <div id="hold-undo-hud" class="hold-undo-hud hidden" aria-hidden="true">
+    <svg class="hold-ring" viewBox="0 0 44 44">
+      <circle class="hold-ring-bg" cx="22" cy="22" r="18" />
+      <circle id="hold-ring-fg" class="hold-ring-fg" cx="22" cy="22" r="18" />
+    </svg>
+    <div class="hold-text">
+      <strong>Giữ để đi lại...</strong>
+      <span id="hold-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- HORIZONTAL PROMOTION BAR -->
+  <div id="promo-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Chọn quân phong cấp">
+    <div class="promo-card">
+      <div class="promo-title">Phong cấp Tốt</div>
+      <div id="promo-options" class="promo-options"></div>
+    </div>
+  </div>
+
+  <!-- GAME OVER BANNER OVERLAY -->
+  <div id="gameover-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Kết quả ván cờ">
+    <div class="gameover-card">
+      <div id="gameover-badge" class="gameover-badge">Chiến thắng</div>
+      <h2 id="gameover-title" class="gameover-title">Bách Lý thắng!</h2>
+      <p id="gameover-reason" class="gameover-reason">Chiếu hết</p>
+      <div class="gameover-actions">
+        <button id="go-btn-rematch" class="modal-btn modal-btn-primary" type="button">Đấu lại ván mới</button>
+        <button id="go-btn-idols" class="modal-btn" type="button">Đổi đối thủ Idol</button>
+        <button id="go-btn-close" class="modal-btn" type="button">Xem lại bàn cờ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK MENU MODAL (TABS: TRẬN ĐẤU / 8 IDOL / BÀN & QUÂN / CÀI ĐẶT) -->
+  <div id="menu-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Menu nhanh">
+    <div class="menu-modal">
+      <div class="menu-top">
+        <div class="menu-tabs" role="tablist">
+          <button class="menu-tab active" data-tab="match" type="button">Trận đấu</button>
+          <button class="menu-tab" data-tab="idols" type="button">8 Idol</button>
+          <button class="menu-tab" data-tab="themes" type="button">Bàn &amp; Quân</button>
+          <button class="menu-tab" data-tab="settings" type="button">Cài đặt</button>
+        </div>
+        <button id="btn-menu-close" class="menu-close-btn" type="button" aria-label="Đóng Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- TAB 1: MATCH -->
+      <div id="tab-match" class="menu-pane active">
+        <div class="menu-group">
+          <div class="menu-group-label">Chọn màu quân của Bách Lý</div>
+          <div class="option-row" id="opt-side">
+            <button class="opt-pill" data-side="w" type="button">Quân Trắng</button>
+            <button class="opt-pill" data-side="b" type="button">Quân Đen</button>
+            <button class="opt-pill" data-side="random" type="button">Ngẫu nhiên</button>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-group-label">Chế độ thời gian</div>
+          <div class="option-row" id="opt-time">
+            <button class="opt-pill" data-time="unlimited" type="button">Tự do (&infin;)</button>
+            <button class="opt-pill" data-time="10+0" type="button">Cờ nhanh 10 phút</button>
+            <button class="opt-pill" data-time="15+10" type="button">15 + 10 giây</button>
+            <button class="opt-pill" data-time="5+0" type="button">Cờ chớp 5 phút</button>
+          </div>
+        </div>
+
+        <div class="menu-footer-actions">
+          <button id="menu-start-new" class="modal-btn modal-btn-primary" type="button">Bắt đầu ván mới</button>
+          <button id="menu-resign" class="modal-btn" type="button">Đầu hàng ván này</button>
+          <button id="menu-exit-tv" class="modal-btn modal-btn-subtle hidden" type="button">Thoát về LTvLauncher</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: 8 IDOLS -->
+      <div id="tab-idols" class="menu-pane">
+        <div id="idol-grid" class="idol-grid"></div>
+      </div>
+
+      <!-- TAB 3: BOARD & PIECE THEMES -->
+      <div id="tab-themes" class="menu-pane">
+        <div class="menu-group">
+          <div class="menu-group-label">6 Phong cách bàn cờ</div>
+          <div id="board-theme-grid" class="theme-grid"></div>
+        </div>
+        <div class="menu-group">
+          <div class="menu-group-label">5 Bộ quân cờ độc bản</div>
+          <div id="piece-set-grid" class="piece-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SETTINGS -->
+      <div id="tab-settings" class="menu-pane">
+        <div class="settings-list">
+          <button id="toggle-eval" class="setting-row" type="button">
+            <div>
+              <div class="setting-title">Thanh đánh giá thế trận (Eval Bar)</div>
+              <div class="setting-desc">Hiển thị ưu thế trực tiếp cạnh bàn cờ</div>
+            </div>
+            <span id="val-eval" class="toggle-chip on">Đang bật</span>
+          </button>
+
+          <button id="toggle-sound" class="setting-row" type="button">
+            <div>
+              <div class="setting-title">Âm thanh quân cờ gỗ</div>
+              <div class="setting-desc">Tiếng đi quân, ăn quân, chiếu tướng &amp; hoàn tác</div>
+            </div>
+            <span id="val-sound" class="toggle-chip on">Đang bật</span>
+          </button>
+
+          <div class="setting-info-row">
+            <div>
+              <div class="setting-title">Nhân trí tuệ nhân tạo (AI Engine)</div>
+              <div id="engine-status-text" class="setting-desc">Đang khởi tạo Stockfish 10 WASM (8MB RAM)...</div>
+            </div>
+            <span id="engine-status-pill" class="info-chip">Offline</span>
+          </div>
+
+          <div class="setting-info-row">
+            <div>
+              <div class="setting-title">Phím tắt Remote TV &amp; Chuột</div>
+              <div class="setting-desc">D-Pad di chuyển &middot; OK chọn/đi &middot; Giữ OK 2s đi lại &middot; Back hủy chọn/mở Menu &middot; Chuột phải đánh dấu &amp; vẽ mũi tên</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (REPLACES BROWSER ALERT) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/chess-core.js"></script>
+  <script src="js/opening-book.js"></script>
+  <script src="js/js-engine.js"></script>
+  <script src="js/ai-bridge.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/idols.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

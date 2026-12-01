@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/flauncher_channel.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/settings/accessibility_page.dart';
 import 'package:flauncher/widgets/settings/app_update_page.dart';
@@ -80,6 +81,20 @@ class SettingsPanelPage extends StatelessWidget {
                   leading: const Icon(Icons.accessibility_new),
                   title: Text(localizations.accessibility, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(AccessibilityPage.routeName),
+                ),
+                FocusableSettingsTile(
+                  leading: const Icon(Icons.sports_esports_rounded, color: Color(0xFF95C760)),
+                  title: Text(
+                    "K-Pop Chess",
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFF95C760),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.of(context, rootNavigator: true).pop();
+                    FLauncherChannel().launchKpopChess();
+                  },
                 ),
                 FocusableSettingsTile(
                   leading: const Icon(Icons.system_update_alt_rounded, color: Color(0xFF5AC8FA)),

@@ -141,6 +141,16 @@
             </intent-filter>
         </receiver>
 
+        <activity
+            android:name=".ChessActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:exported="false"
+            android:hardwareAccelerated="true"
+            android:label="K-Pop Chess"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
         <provider
             android:name=".ApkUpdateProvider"
             android:authorities="${applicationId}.update_provider"
