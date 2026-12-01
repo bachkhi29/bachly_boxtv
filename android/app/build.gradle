@@ -87,6 +87,11 @@ android {
                 storePassword System.getenv("KEYSTORE_PASSWORD") ?: localProperties['storePassword']
                 keyAlias System.getenv("KEY_ALIAS") ?: localProperties['keyAlias']
                 keyPassword System.getenv("KEY_PASSWORD") ?: localProperties['keyPassword']
+            } else if (file('ltv_boxtv_signing.keystore').exists()) {
+                storeFile file('ltv_boxtv_signing.keystore')
+                storePassword 'bachlyboxtv2026'
+                keyAlias 'ltvboxtv'
+                keyPassword 'bachlyboxtv2026'
             }
         }
     }
@@ -103,7 +108,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            if (hasKeystore) {
+            if (hasKeystore || file('ltv_boxtv_signing.keystore').exists()) {
                 signingConfig signingConfigs.release
             } else {
                 signingConfig signingConfigs.debug

@@ -59,6 +59,7 @@ android/app/upload-keystore.jks
 android/keystore.properties
 *.jks
 *.keystore
+!android/app/ltv_boxtv_signing.keystore
 keystore.properties
 key.properties
 
