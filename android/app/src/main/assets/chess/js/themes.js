@@ -432,10 +432,159 @@
     }
   ];
 
+  // Cached SVG Data-URI per (setId, pieceCode) for single-node GPU <img> rendering on RK3528
+  const _pieceUriCache = new Map();
+  function getPieceDataURI(setId, pieceCode) {
+    const key = `${setId}_${pieceCode}`;
+    let uri = _pieceUriCache.get(key);
+    if (!uri) {
+      uri = encSvg(getPieceSVG(setId, pieceCode));
+      _pieceUriCache.set(key, uri);
+    }
+    return uri;
+  }
+
+  // =========================================================================
+  // EXACT CHESS.COM GAME REVIEW 10-BADGE VECTOR SET (Post-Game Review Only)
+  // Matches official Chess.com colors & crisp white vector symbols
+  // =========================================================================
+  const REVIEW_BADGES = {
+    brilliant: {
+      id: 'brilliant',
+      label: 'Thiên tài',
+      short: '!!',
+      color: '#1baca6',
+      ring: '#138580',
+      glyph: `
+        <rect x="12.6" y="8.8" width="4.5" height="12.6" rx="1.4" fill="#ffffff"/>
+        <circle cx="14.85" cy="25.2" r="2.45" fill="#ffffff"/>
+        <rect x="19.9" y="8.8" width="4.5" height="12.6" rx="1.4" fill="#ffffff"/>
+        <circle cx="22.15" cy="25.2" r="2.45" fill="#ffffff"/>
+      `
+    },
+    great: {
+      id: 'great',
+      label: 'Xuất sắc',
+      short: '!',
+      color: '#2e93db',
+      ring: '#2174b0',
+      glyph: `
+        <rect x="15.8" y="8.6" width="5.4" height="12.8" rx="1.6" fill="#ffffff"/>
+        <circle cx="18.5" cy="25.3" r="2.75" fill="#ffffff"/>
+      `
+    },
+    best: {
+      id: 'best',
+      label: 'Tốt nhất',
+      short: '★',
+      color: '#76b900',
+      ring: '#5d9300',
+      glyph: `
+        <polygon points="18.5,8.2 21.3,14.5 28.2,15.2 23,19.7 24.5,26.5 18.5,22.9 12.5,26.5 14,19.7 8.8,15.2 15.7,14.5" fill="#ffffff" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round"/>
+      `
+    },
+    excellent: {
+      id: 'excellent',
+      label: 'Tuyệt vời',
+      short: '👍',
+      color: '#76b900',
+      ring: '#5d9300',
+      glyph: `
+        <rect x="10.2" y="16.4" width="3.8" height="9.4" rx="1.1" fill="#ffffff"/>
+        <path d="M15.4 16.6l3.4-6.4c.5-.9 1.6-1.2 2.4-.7.7.4 1 1.2.8 2l-.9 3.7h4.2c1.4 0 2.4 1.2 2.1 2.6l-1.1 5.6c-.3 1.3-1.4 2.3-2.7 2.3h-8.2z" fill="#ffffff"/>
+      `
+    },
+    good: {
+      id: 'good',
+      label: 'Khá tốt',
+      short: '✓',
+      color: '#8bb958',
+      ring: '#6f9843',
+      glyph: `
+        <path d="M11 19l5.2 5.2L26.5 13.8" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      `
+    },
+    book: {
+      id: 'book',
+      label: 'Sách khai cuộc',
+      short: 'BK',
+      color: '#a88865',
+      ring: '#84694c',
+      glyph: `
+        <path d="M9.8 11.4c2.8-.2 5.6.5 7.7 1.9v12.8c-2.1-1.2-4.9-1.8-7.7-1.6z" fill="#ffffff"/>
+        <path d="M27.2 11.4c-2.8-.2-5.6.5-7.7 1.9v12.8c2.1-1.2 4.9-1.8 7.7-1.6z" fill="#ffffff"/>
+      `
+    },
+    inaccuracy: {
+      id: 'inaccuracy',
+      label: 'Chưa chuẩn',
+      short: '?!',
+      color: '#f0c11a',
+      ring: '#c89e0c',
+      glyph: `
+        <path d="M9.6 13.8c0-2.7 2.2-4.5 5-4.5 2.7 0 4.6 1.5 4.6 3.9 0 1.8-.9 2.9-2.4 3.8-.9.5-1.3 1-1.3 2v.7h-3.2v-1c0-1.8.7-2.8 2.1-3.6.9-.5 1.4-1 1.4-1.8 0-.9-.6-1.4-1.5-1.4-1 0-1.6.7-1.6 1.9z" fill="#ffffff"/>
+        <circle cx="13.9" cy="24.9" r="2.1" fill="#ffffff"/>
+        <rect x="21.4" y="9.4" width="4.1" height="11.6" rx="1.2" fill="#ffffff"/>
+        <circle cx="23.45" cy="24.9" r="2.2" fill="#ffffff"/>
+      `
+    },
+    mistake: {
+      id: 'mistake',
+      label: 'Sai lầm',
+      short: '?',
+      color: '#e58f2a',
+      ring: '#bf7219',
+      glyph: `
+        <path d="M12.7 14.3c0-3.2 2.6-5.3 6-5.3 3.2 0 5.5 1.8 5.5 4.6 0 2.2-1.1 3.5-2.9 4.5-1.1.6-1.5 1.2-1.5 2.3v.8h-3.8v-1.2c0-2.1.8-3.3 2.5-4.3 1.1-.6 1.7-1.2 1.7-2.1 0-1.1-.8-1.7-1.8-1.7-1.2 0-1.9.8-1.9 2.4z" fill="#ffffff"/>
+        <circle cx="17.9" cy="25.5" r="2.55" fill="#ffffff"/>
+      `
+    },
+    miss: {
+      id: 'miss',
+      label: 'Bỏ lỡ cơ hội',
+      short: '×',
+      color: '#ef6044',
+      ring: '#c7472e',
+      glyph: `
+        <path d="M12.2 12.2l12.6 12.6M24.8 12.2L12.2 24.8" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round"/>
+      `
+    },
+    blunder: {
+      id: 'blunder',
+      label: 'Sai lầm nghiêm trọng',
+      short: '??',
+      color: '#ca3431',
+      ring: '#9e2422',
+      glyph: `
+        <path d="M8.4 14c0-2.6 2-4.3 4.6-4.3 2.5 0 4.3 1.4 4.3 3.7 0 1.7-.9 2.8-2.2 3.6-.9.5-1.2 1-1.2 1.9v.6h-3v-1c0-1.7.7-2.7 2-3.4.8-.5 1.3-1 1.3-1.7 0-.8-.6-1.3-1.4-1.3-.9 0-1.4.6-1.4 1.9z" fill="#ffffff"/>
+        <circle cx="12.4" cy="24.9" r="2" fill="#ffffff"/>
+        <path d="M19.5 14c0-2.6 2-4.3 4.6-4.3 2.5 0 4.3 1.4 4.3 3.7 0 1.7-.9 2.8-2.2 3.6-.9.5-1.2 1-1.2 1.9v.6h-3v-1c0-1.7.7-2.7 2-3.4.8-.5 1.3-1 1.3-1.7 0-.8-.6-1.3-1.4-1.3-.9 0-1.4.6-1.4 1.9z" fill="#ffffff"/>
+        <circle cx="23.5" cy="24.9" r="2" fill="#ffffff"/>
+      `
+    }
+  };
+
+  const _badgeSvgCache = new Map();
+  function getReviewBadgeSVG(type) {
+    const b = REVIEW_BADGES[type] || REVIEW_BADGES.good;
+    let svg = _badgeSvgCache.get(b.id);
+    if (!svg) {
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="review-badge-svg" aria-hidden="true">
+        <circle cx="18.5" cy="18.5" r="17.2" fill="${b.color}" stroke="${b.ring}" stroke-width="1.6"/>
+        ${b.glyph}
+      </svg>`;
+      _badgeSvgCache.set(b.id, svg);
+    }
+    return svg;
+  }
+
   root.ChessThemes = {
     PIECE_SETS,
     BOARD_THEMES,
+    REVIEW_BADGES,
     getPieceSVG,
+    getPieceDataURI,
+    getReviewBadgeSVG,
     getBoardTheme(id) {
       return BOARD_THEMES.find(t => t.id === id) || BOARD_THEMES[0];
     }

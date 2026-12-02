@@ -191,6 +191,11 @@
         sf.postMessage('setoption name MultiPV value 1');
         sf.postMessage('position fen ' + job.fen);
         sf.postMessage('go depth 9 movetime 180');
+      } else if (job.kind === 'review') {
+        sf.postMessage('setoption name Skill Level value 20');
+        sf.postMessage('setoption name MultiPV value 2');
+        sf.postMessage('position fen ' + job.fen);
+        sf.postMessage('go depth 9 movetime 115');
       }
 
       // Safety watchdog in case WASM stalls
@@ -239,6 +244,18 @@
               if (picked && picked.uci) chosenUci = picked.uci;
             }
             job.resolve({ uci: chosenUci, whiteCp, engine: 'stockfish' });
+          } else if (job.kind === 'review') {
+            const pv1 = job.pvs.get(1);
+            const pv2 = job.pvs.get(2);
+            const sign = job.sideToMove === 'w' ? 1 : -1;
+            const secondWhiteCp = pv2 ? (pv2.score * sign) : null;
+            job.resolve({
+              bestUci: (pv1 && pv1.uci) || bestUci,
+              whiteCp,
+              secondUci: pv2 ? pv2.uci : null,
+              secondWhiteCp,
+              engine: 'stockfish'
+            });
           } else {
             job.resolve({ bestUci, whiteCp, engine: 'stockfish' });
           }
@@ -335,6 +352,17 @@
           kind: 'eval',
           fen,
           maxWaitMs: 800,
+          resolve
+        });
+      });
+    }
+
+    analyzeForReview(fen) {
+      return new Promise((resolve) => {
+        this._enqueueSfJob({
+          kind: 'review',
+          fen,
+          maxWaitMs: 650,
           resolve
         });
       });

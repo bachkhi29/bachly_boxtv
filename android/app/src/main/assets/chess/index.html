@@ -21,6 +21,7 @@
             <div class="strip-name-row">
               <span id="top-name" class="strip-name">Ian</span>
               <span id="top-elo" class="elo-pill">400</span>
+              <span id="top-acc-pill" class="acc-pill hidden">82.0%</span>
             </div>
             <div id="top-captured" class="captured-row"></div>
           </div>
@@ -28,7 +29,7 @@
         <div id="clock-top" class="clock-box hidden">10:00</div>
       </header>
 
-      <!-- Eval Bar + 8x8 Square Board -->
+      <!-- Eval Bar + 8x8 Square Board + Persistent GPU Piece Layer -->
       <div class="board-row">
         <div id="eval-bar" class="eval-bar" aria-label="Thanh đánh giá thế trận">
           <div id="eval-fill-white" class="eval-fill-white" style="height: 50%;"></div>
@@ -38,7 +39,14 @@
 
         <div id="board-frame" class="board-frame">
           <div id="board" class="chess-board" role="grid" aria-label="Bàn cờ 8x8"></div>
+          <!-- Persistent GPU-Accelerated Piece Layer (Smooth translate3d glide, zero innerHTML thrash) -->
+          <div id="piece-layer" class="piece-layer" aria-hidden="true"></div>
+          <!-- Capture Ripple FX Layer -->
+          <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+          <!-- Arrows SVG Layer (Hint, User Right-Click, Review Best-Move Suggestions) -->
           <svg id="board-arrows" class="board-arrows" viewBox="0 0 800 800" aria-hidden="true"></svg>
+          <!-- Chess.com Post-Game Review Badge anchored on destination square -->
+          <div id="review-badge-pin" class="review-badge-pin hidden" aria-hidden="true"></div>
           <!-- D-Pad Cursor Overlay -->
           <div id="dpad-cursor" class="dpad-cursor" aria-hidden="true">
             <span class="corner tl"></span>
@@ -57,6 +65,7 @@
             <div class="strip-name-row">
               <span class="strip-name">Bách Lý</span>
               <span id="player-side-pill" class="side-pill">Trắng</span>
+              <span id="bottom-acc-pill" class="acc-pill acc-player hidden">88.5%</span>
               <span id="turn-badge" class="turn-badge">Lượt của cậu</span>
             </div>
             <div id="bottom-captured" class="captured-row"></div>
@@ -66,44 +75,102 @@
       </footer>
     </section>
 
-    <!-- ZONE 2: 3 LARGE ACTION BUTTONS RIGHT BESIDE BOARD -->
+    <!-- ZONE 2: ACTION BUTTONS (PLAY MODE) OR REVIEW CONTROLS (POST-GAME REVIEW MODE) -->
     <nav class="zone-actions" aria-label="Điều khiển nhanh">
-      <button id="btn-undo" class="action-btn" data-action="undo" type="button">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 14L4 9l5-5" />
-          <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-        </svg>
-        <span class="btn-label">Đi lại</span>
-        <span class="btn-sub">Hoàn tác lượt</span>
-      </button>
+      <!-- Live Play Controls -->
+      <div id="play-controls" class="action-stack">
+        <button id="btn-undo" class="action-btn" data-action="undo" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+          </svg>
+          <span class="btn-label">Đi lại</span>
+          <span class="btn-sub">Hoàn tác lượt</span>
+        </button>
 
-      <button id="btn-hint" class="action-btn" data-action="hint" type="button">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18h6" />
-          <path d="M10 22h4" />
-          <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
-        </svg>
-        <span class="btn-label">Gợi ý</span>
-        <span class="btn-sub">Nước đi tốt nhất</span>
-      </button>
+        <button id="btn-hint" class="action-btn" data-action="hint" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
+          </svg>
+          <span class="btn-label">Gợi ý</span>
+          <span class="btn-sub">Nước đi tốt nhất</span>
+        </button>
 
-      <button id="btn-menu" class="action-btn action-primary" data-action="menu" type="button">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="7" x2="20" y2="7" />
-          <line x1="4" y1="12" x2="20" y2="12" />
-          <line x1="4" y1="17" x2="20" y2="17" />
-        </svg>
-        <span class="btn-label">Ván mới</span>
-        <span class="btn-sub">Menu &amp; Idol</span>
-      </button>
+        <button id="btn-menu" class="action-btn action-primary" data-action="menu" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <span class="btn-label">Ván mới</span>
+          <span class="btn-sub">Menu &amp; Idol</span>
+        </button>
 
-      <div class="remote-tip" aria-hidden="true">
-        <span class="tip-key">Giữ OK 2s</span>
-        <span>Đi lại nhanh</span>
+        <div class="remote-tip" aria-hidden="true">
+          <span class="tip-key">Giữ OK 2s</span>
+          <span>Đi lại nhanh</span>
+        </div>
+      </div>
+
+      <!-- Post-Game Review Controls (Chess.com Review Style) -->
+      <div id="review-controls" class="action-stack hidden">
+        <div class="review-move-card" id="review-move-card">
+          <div class="review-ply-meta">
+            <span id="rev-ply-counter">Bắt đầu</span>
+          </div>
+          <div class="review-badge-row">
+            <span id="rev-card-icon" class="rev-card-icon"></span>
+            <div class="rev-card-text">
+              <strong id="rev-move-san">Ván đấu</strong>
+              <span id="rev-move-class">Bấm Phải để xem</span>
+            </div>
+          </div>
+          <div id="rev-best-hint" class="rev-best-hint hidden"></div>
+        </div>
+
+        <div class="review-nav-pair">
+          <button id="rev-btn-prev" class="action-btn action-compact" type="button" aria-label="Nước trước">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span class="btn-label">Trước</span>
+          </button>
+          <button id="rev-btn-next" class="action-btn action-compact action-primary" type="button" aria-label="Nước sau">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+            <span class="btn-label">Sau</span>
+          </button>
+        </div>
+
+        <button id="rev-btn-summary" class="action-btn action-compact-wide" type="button">
+          <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span class="btn-label-sm">Bảng tổng kết</span>
+        </button>
+
+        <button id="rev-btn-exit" class="action-btn action-compact-wide" type="button">
+          <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span class="btn-label-sm">Thoát xem lại</span>
+        </button>
+
+        <div class="remote-tip" aria-hidden="true">
+          <span class="tip-key">&larr; / &rarr;</span>
+          <span>Tua từng nước</span>
+        </div>
       </div>
     </nav>
 
-    <!-- ZONE 3: MINIMALIST IDOL CORNER -->
+    <!-- ZONE 3: MINIMALIST IDOL STAGE -->
     <aside class="zone-idol" aria-label="Đối thủ Idol">
       <div class="idol-card">
         <div class="idol-header">
@@ -123,7 +190,9 @@
               <span id="idol-panel-elo">400 Elo</span>
             </div>
           </div>
-          <span id="game-title-tag" class="brand-tag">K-POP CHESS</span>
+          <div class="header-right-tags">
+            <span id="ladder-progress-pill" class="ladder-pill">0 / 8 Idol</span>
+          </div>
         </div>
 
         <div class="idol-portrait-stage">
@@ -170,9 +239,53 @@
       <h2 id="gameover-title" class="gameover-title">Bách Lý thắng!</h2>
       <p id="gameover-reason" class="gameover-reason">Chiếu hết</p>
       <div class="gameover-actions">
-        <button id="go-btn-rematch" class="modal-btn modal-btn-primary" type="button">Đấu lại ván mới</button>
+        <button id="go-btn-review" class="modal-btn modal-btn-primary" type="button">Xem lại &amp; Đánh giá ván đấu</button>
+        <button id="go-btn-next-idol" class="modal-btn modal-btn-gold hidden" type="button">Thử thách Idol tiếp theo</button>
+        <button id="go-btn-rematch" class="modal-btn" type="button">Đấu lại ván mới</button>
         <button id="go-btn-idols" class="modal-btn" type="button">Đổi đối thủ Idol</button>
-        <button id="go-btn-close" class="modal-btn" type="button">Xem lại bàn cờ</button>
+        <button id="go-btn-close" class="modal-btn" type="button">Đóng thông báo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYZING PROGRESS OVERLAY -->
+  <div id="analyze-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Đang phân tích ván đấu">
+    <div class="analyze-card">
+      <div class="analyze-title">Đang phân tích ván đấu</div>
+      <p id="analyze-subtitle" class="analyze-sub">Stockfish đang chấm điểm từng nước đi...</p>
+      <div class="analyze-bar-track">
+        <div id="analyze-bar-fill" class="analyze-bar-fill" style="width: 0%;"></div>
+      </div>
+      <button id="analyze-btn-cancel" class="modal-btn" type="button">Hủy phân tích</button>
+    </div>
+  </div>
+
+  <!-- CHESS.COM REVIEW SUMMARY MODAL -->
+  <div id="summary-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Tổng kết đánh giá ván đấu">
+    <div class="summary-card">
+      <div class="summary-header">
+        <h2>Đánh giá ván đấu</h2>
+        <span id="summary-match-label" class="summary-sub">Bách Lý vs Ian</span>
+      </div>
+
+      <div class="accuracy-compare">
+        <div class="acc-box acc-box-player">
+          <span class="acc-who">Bách Lý</span>
+          <strong id="sum-acc-player" class="acc-num">0.0%</strong>
+          <span class="acc-caption">Độ chính xác</span>
+        </div>
+        <div class="acc-box">
+          <span id="sum-idol-name" class="acc-who">Ian</span>
+          <strong id="sum-acc-idol" class="acc-num">0.0%</strong>
+          <span class="acc-caption">Độ chính xác</span>
+        </div>
+      </div>
+
+      <div id="summary-rows" class="summary-rows"></div>
+
+      <div class="summary-actions">
+        <button id="sum-btn-step" class="modal-btn modal-btn-primary" type="button">Xem chi tiết từng nước</button>
+        <button id="sum-btn-rematch" class="modal-btn" type="button">Đấu ván mới</button>
       </div>
     </div>
   </div>
@@ -218,6 +331,7 @@
 
         <div class="menu-footer-actions">
           <button id="menu-start-new" class="modal-btn modal-btn-primary" type="button">Bắt đầu ván mới</button>
+          <button id="menu-review-game" class="modal-btn" type="button">Xem lại &amp; Đánh giá ván này</button>
           <button id="menu-resign" class="modal-btn" type="button">Đầu hàng ván này</button>
           <button id="menu-exit-tv" class="modal-btn modal-btn-subtle hidden" type="button">Thoát về LTvLauncher</button>
         </div>
@@ -285,6 +399,7 @@
   <script src="js/opening-book.js"></script>
   <script src="js/js-engine.js"></script>
   <script src="js/ai-bridge.js"></script>
+  <script src="js/review.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/idols.js"></script>
   <script src="js/audio.js"></script>
